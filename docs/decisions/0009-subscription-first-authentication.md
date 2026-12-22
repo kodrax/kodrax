@@ -28,6 +28,7 @@ Across vendors, automating the official client under the user's own account is t
 5. kodrax limits concurrent sessions per subscription, shows usage and rate-limit state, and pauses work when a limit is reached. The user sets the limits.
 6. Each adapter records which vendor terms it was checked against, and when ([ADR 0008](0008-harness-as-the-brain.md)).
 7. Claude Code driven through ACP on the user's own subscription meets Anthropic's conditions above, so it needs no separate confirmation from Anthropic. kodrax checks the terms again at each release. *Resolved 2026-10-24.*
+8. **API key storage.** API keys are stored in the operating system's keychain (libsecret on Linux, Keychain on macOS). The user's configuration folder holds only a reference to each key. When a harness reaches a usage limit, kodrax offers to continue the paused work with an API key. *Resolved 2026-12-22.*
 
 ## Consequences
 
@@ -40,4 +41,3 @@ Across vendors, automating the official client under the user's own account is t
 1. **Codex sign-in.** Use the sign-in the user's Codex CLI already holds, or register kodrax for "Sign in with ChatGPT" so usage is attributed to kodrax.
 2. **Antigravity CLI.** Check Google's terms for driving `agy` headless from another program under a consumer plan.
 3. **Claude models through omp.** omp's own Anthropic sign-in is a third-party app offering Claude.ai login, which Anthropic's legal page doesn't permit; the help center says third-party apps can use subscription limits. Until that is clear, the safe route to Claude models on a subscription is Claude Code; omp is unaffected when it uses other providers or an API key.
-4. **API key storage** (proposed): the operating system's keychain.

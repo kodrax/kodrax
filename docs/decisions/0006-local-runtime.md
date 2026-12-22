@@ -1,6 +1,6 @@
 # 0006. Local runtime: separate server and UI
 
-- **Status**: Accepted, with open questions
+- **Status**: Accepted
 - **Date**: 2026-10-24
 - **Scope**: the processes kodrax runs, where they run and how they are started.
 
@@ -15,7 +15,8 @@ kodrax's server side keeps durable agent runs, long-lived harness processes spea
    - **kodrax UI**: Next.js. Chat, progress, documents, board, approvals. It talks to the server over HTTP with streaming.
 2. Both run on the user's machine and listen on `127.0.0.1` only. The server rejects requests whose `Host` isn't local, and writes need a token created at each start, as overseer's board does.
 3. Both ship in the `kodrax` npm package, whose `kodrax` command ([ADR 0001](0001-product-name.md)) starts, stops and checks them. Installing kodrax in a project adds nothing to that project's `package.json`.
-4. One kodrax server per machine serves every registered project, so one concurrency and quota budget per subscription applies across projects, and the UI shows every project. *Resolved 2026-10-24.*
+4. One kodrax server per machine serves every registered project, so one concurrency and quota budget per subscription applies across projects, and the UI shows every project. *Resolved 2026-10-24.* Sharing the process doesn't share data: each project's sessions, tools, knowledge, settings and approvals stay apart, and a session started in one project can't read or change another. `kodrax start` in a folder shows the registered projects inside it: just the project in a project folder, and every project in a folder that holds none. *Clarified by the owner on 2026-12-22.*
+5. **Ports.** The UI listens on 4500 and the server on 4501. If a port is taken, each falls back to the next free port in 4500–4519, clear of overseer's 4477–4496, and `kodrax status` reports the ports in use. *Resolved 2026-12-22.*
 
 ```mermaid
 flowchart LR
@@ -43,7 +44,3 @@ flowchart LR
 - Two processes to supervise, ports to manage and a version handshake between them.
 - The UI reaches only what the server exposes, which keeps the security surface in one place.
 - An interface for other agents (a pending decision) would be added to the server.
-
-## Open questions
-
-1. **Ports**: a default port with a fallback range, as overseer uses 4477–4496.

@@ -1,6 +1,6 @@
 # 0003. Documentation folder and management modes
 
-- **Status**: Accepted, with open questions
+- **Status**: Accepted
 - **Date**: 2026-10-24
 - **Scope**: where kodrax keeps a project's foundation documents and how much it may change them on its own, in new projects and in projects that already have documentation.
 
@@ -16,6 +16,20 @@ kodrax installs into projects that may already have documentation, written by pe
    - **Propose**: kodrax never writes in the documentation folder. It prepares each change as a proposal with a diff and applies it only when the user accepts it.
 3. kodrax reads and indexes everything in the documentation folder, whoever wrote it.
 4. Shared project settings (documentation folder, management mode, capabilities, approval defaults, repository roles) live in `.kodrax/project.yaml`, which is committed. Everything else in `.kodrax/` is local state, ignored by a `.kodrax/.gitignore` that kodrax writes, so the project's own `.gitignore` is never edited. Personal settings (harness accounts, one person's auto-approvals, session limits) live in the user's config folder. *Resolved 2026-10-24.*
+5. **Default layout.** For a new project, or a folder without structure, kodrax uses this layout. With an existing structure, kodrax maps each document type to the existing location instead. Diagrams are Mermaid inside Markdown, and architecture views follow C4. *Resolved 2026-12-22.*
+
+   ```
+   <docs>/
+     product/        PRD
+     requirements/   SRS
+     architecture/   diagrams (C4 views in Mermaid)
+     decisions/      decision records and their index
+     contracts/      OpenAPI, AsyncAPI, GraphQL SDL, JSON Schema
+     research/       findings and evidence
+   ```
+
+6. **Files kodrax didn't write.** Even in managed mode, kodrax only proposes changes to files it didn't create, until the user hands a file over. A marker in the front matter records the handover, the same idea as overseer's `managed-by` marker. *Resolved 2026-12-22.*
+7. **How document changes reach git.** Changes in managed mode and accepted proposals are committed on a documents branch in a worktree of their own and delivered through a pull request, like code changes ([ADR 0012](0012-worktrees-and-sandboxes.md)). The main checkout is never edited. In a team, this keeps changes from several people reviewable and free of conflicts in the main checkout. *Resolved 2026-12-22.*
 
 ## Options considered
 
@@ -31,21 +45,4 @@ kodrax installs into projects that may already have documentation, written by pe
 - Every document kodrax writes needs a type and a stable identity in its front matter, so kodrax can find it again after the folder or the layout changes.
 - Propose mode needs a proposals queue in the UI, and kodrax's work can wait on it.
 - Installing in a project with documentation needs a mapping step: which existing files hold the PRD, the requirements, the decisions and the contracts.
-
-## Open questions
-
-1. **Default layout** (proposed). For a new project, or a folder without structure:
-
-   ```
-   <docs>/
-     product/        PRD
-     requirements/   SRS
-     architecture/   diagrams (C4 views in Mermaid)
-     decisions/      decision records and their index
-     contracts/      OpenAPI, AsyncAPI, GraphQL SDL, JSON Schema
-     research/       findings and evidence
-   ```
-
-   With an existing structure, kodrax maps each document type to the existing location instead.
-2. **Files kodrax didn't write** (proposed). Even in managed mode, kodrax only proposes changes to files it didn't create, until the user hands a file over. A marker in the front matter records the handover, the same idea as overseer's `managed-by` marker.
-3. **How managed changes reach git**: as uncommitted changes in the main checkout, as commits on the current branch, or on a branch with a pull request, like code changes ([ADR 0012](0012-worktrees-and-sandboxes.md)).
+- Every document change, even in managed mode, ends in a pull request that someone merges, so a phase gate can be an approving review on it.

@@ -19,13 +19,15 @@ kodrax has to understand a project whether it has three documents or a large cod
 1. kodrax keeps its own database for each project inside `.kodrax/`, which git ignores.
 2. It stores:
    - chunks and vectors of the foundation documents;
-   - an index of the code: files, symbols, summaries and, later, a dependency graph;
+   - a code map: files, symbols, per-module summaries and, later, a dependency graph. The code is not chunked or embedded; the harnesses read and search it with their own tools (*clarified by the owner on 2026-12-22*);
    - links between requirement IDs, contracts, code and tests;
    - kodrax's runtime state: conversations, workflow runs, approvals and their audit trail.
 3. Everything in it except runtime history can be rebuilt from the repository. The documents and the code are the truth ([ADR 0002](0002-foundation-documents-are-the-source-of-truth.md)); the database is an index of them.
 4. It holds no planning data. kodrax reads plans from overseer.
 5. kodrax picks the retrieval technique by project size, from the table above, and combines them as the project grows.
 6. Documents change over time, and the index follows them, so kodrax can answer from the index in place of the documents. Every chunk records the version of the file it came from: its content hash, and the commit when the file is committed. When a file changes, kodrax re-indexes it before relying on it. A document's history is read from git, not kept in the database. *Clarified by the owner on 2026-10-24.*
+7. **Engine.** One libSQL file, `.kodrax/kodrax.db`, through Mastra's libSQL storage and vector adapters, so runtime state and vectors share one file. Mastra Factory's local setup uses `@mastra/libsql` too ([MastraFactory API](https://factory.mastra.ai/reference/mastra-factory-api)). *Resolved 2026-12-22.*
+8. **Embedding model.** A local model, because users with only a subscription have no embeddings API ([ADR 0009](0009-subscription-first-authentication.md)): `Xenova/multilingual-e5-small`, overseer's model, which suits prose in several languages. Only documents are embedded, so no code model is needed. *Resolved 2026-12-22.*
 
 ## Consequences
 
@@ -35,6 +37,4 @@ kodrax has to understand a project whether it has three documents or a large cod
 
 ## Open questions
 
-1. **Engine** (proposed): one libSQL file, `.kodrax/kodrax.db`, through Mastra's libSQL storage and vector adapters, so runtime state and vectors share one file. Mastra Factory's local setup uses `@mastra/libsql` too ([MastraFactory API](https://factory.mastra.ai/reference/mastra-factory-api)). Alternative: SQLite with `sqlite-vec`, the stack overseer uses.
-2. **Embedding model** (proposed): a local model, because users with only a subscription have no embeddings API ([ADR 0009](0009-subscription-first-authentication.md)). overseer's `Xenova/multilingual-e5-small` suits prose in several languages; code probably needs a code-specific model. Choose after measuring candidates on kodrax's own documents and code.
-3. **Code graph**: which languages come first, and whether the graph is built with tree-sitter or from language servers.
+1. **Code graph**: which languages come first, and whether the graph is built with tree-sitter or from language servers.

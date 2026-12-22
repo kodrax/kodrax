@@ -1,6 +1,6 @@
 # 0013. Approvals by default, auto-approval by choice
 
-- **Status**: Accepted, with open questions
+- **Status**: Accepted
 - **Date**: 2026-10-24
 - **Scope**: which kodrax actions wait for a person, and how the user lets some of them run without asking.
 
@@ -27,15 +27,7 @@ Harnesses ask for permission through ACP. Each request names the tool call, with
 | Repository | creating repositories, pushing, opening and merging pull requests, changing branch protection ([ADR 0015](0015-repository-roles.md)) |
 | Spending | going above the session or quota limits ([ADR 0009](0009-subscription-first-authentication.md)) |
 
-## Consequences
-
-- The UI needs an approval queue that shows enough to decide quickly: the diff, the command, the requirement the work serves.
-- Harness permission prompts become kodrax approvals; nothing is allowed on the user's behalf without a rule the user set ([ADR 0007](0007-harness-connection-acp-first.md)).
-- Factory's own automation switches are set from this policy (ADR 0010).
-
-## Open questions
-
-1. **How far auto-approval can reach** (proposed). Approval points don't carry the same risk. A wrong automatic edit inside a task's worktree costs a revert; a wrong automatic force push, release or secret change can't be undone, and other people may already depend on it. Broad switches ("auto-approve everything in Repository") make it easy to include such an action by accident. And an agent that reads untrusted text, such as an issue or a dependency's README, can be steered into asking for the wrong action at the wrong time; a rule that answers yes without looking turns that into damage. The proposal is three tiers:
+5. **How far auto-approval can reach: three tiers.** *Resolved 2026-12-22.* Approval points don't carry the same risk. A wrong automatic edit inside a task's worktree costs a revert; a wrong automatic force push, release or secret change can't be undone, and other people may already depend on it. Broad switches ("auto-approve everything in Repository") make it easy to include such an action by accident. And an agent that reads untrusted text, such as an issue or a dependency's README, can be steered into asking for the wrong action at the wrong time; a rule that answers yes without looking turns that into damage. The tiers:
 
    | Tier | Examples | How it can be auto-approved |
    |---|---|---|
@@ -48,4 +40,11 @@ Harnesses ask for permission through ACP. Each request names the tool call, with
    - When a harness offers "allow always", kodrax answers "allow once" and applies its own rule again next time. The harness never remembers a permission on kodrax's behalf, so every decision stays in kodrax's audit log.
    - A rule can be limited to the current session or to a time window, and one action revokes every rule of a project.
 
-   Alternatives: a flat model where any point can be auto-approved in any grouping (simplest, easiest to over-grant), or a model where critical actions can never be auto-approved (safest, but it rules out automatic merges gated by CI).
+   Rejected alternatives: a flat model where any point can be auto-approved in any grouping (simplest, easiest to over-grant), and a model where critical actions can never be auto-approved (safest, but it rules out automatic merges gated by CI).
+6. **Teams.** In a project shared by a team, phase gates belong to roles set in the shared settings (product owner, technical lead, reviewer), a gate is approved by an approving review on the pull request of its document change, so every member's kodrax sees it, and one member's auto-approval rules apply only to that member's kodrax. *Resolved 2026-12-22.*
+
+## Consequences
+
+- The UI needs an approval queue that shows enough to decide quickly: the diff, the command, the requirement the work serves.
+- Harness permission prompts become kodrax approvals; nothing is allowed on the user's behalf without a rule the user set ([ADR 0007](0007-harness-connection-acp-first.md)).
+- Factory's own automation switches are set from this policy (ADR 0010).
