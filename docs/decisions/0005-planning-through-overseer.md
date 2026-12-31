@@ -1,6 +1,6 @@
 # 0005. Planning through overseer
 
-- **Status**: Accepted, with open questions
+- **Status**: Accepted
 - **Date**: 2026-10-24
 - **Scope**: how kodrax plans work and tracks progress, and how it talks to overseer.
 - **Evidence date**: 2026-10-24 (`@kodrax/overseer` 0.1.1).
@@ -24,6 +24,7 @@ The package publishes only a command; it has no library entry point. overseer is
 3. Harness sessions that kodrax starts receive overseer's MCP server in the ACP session request ([ADR 0007](0007-harness-connection-acp-first.md)), so installing kodrax doesn't change the user's harness configuration. `overseer install` stays available for using overseer outside kodrax.
 4. The overseer capability is on by default and the user can turn it off per project ([ADR 0014](0014-optional-capabilities.md)). Turning it on runs `overseer enable` for that project; the user's choice in kodrax's setup is the explicit request that overseer's rules require.
 5. kodrax declares the overseer versions it supports and checks the installed one before using it.
+6. **Distribution.** kodrax uses the `overseer` command the user installed globally and checks its version. When overseer is missing or its version isn't supported, kodrax turns planning off and says which versions to install. The user can upgrade overseer on its own. *Resolved 2026-12-22.*
 
 ## Options considered
 
@@ -39,7 +40,4 @@ The package publishes only a command; it has no library entry point. overseer is
 - overseer's database is per clone. Teams share plans through overseer's GitHub or GitLab sync, not through kodrax.
 - Changes kodrax needs from overseer are made in the overseer repository, starting with the spec reference from ADR 0002.
 - A harness where the user also ran `overseer install` already lists an `overseer` MCP server. kodrax must not attach a second one to that harness's sessions.
-
-## Open questions
-
-1. **Distribution**: kodrax depends on a pinned `@kodrax/overseer` and runs its command by absolute path, or it uses a global install and only checks the version. A pinned dependency guarantees compatibility; a global install lets the user upgrade overseer alone.
+- Several repositories per project need repository-aware worktree and pull request commands in overseer ([ADR 0015](0015-repository-roles.md), action items).

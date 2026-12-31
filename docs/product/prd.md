@@ -41,7 +41,7 @@ flowchart LR
 
 ## 4. Users
 
-To be confirmed (open question 1). Working hypotheses:
+Both one person and teams, from the first release (open question 1, resolved by the owner on 2026-12-22; [SRS, section 2.2](../requirements/srs.md#22-users)):
 
 | User | Situation | What they need from kodrax |
 |---|---|---|
@@ -57,7 +57,7 @@ Solo use and team use differ in what has to be shared between people:
 | Foundation documents | Changes come from one place | Changes arrive from several people at once, so they go through pull requests to avoid conflicts |
 | Plan | overseer's local database is enough | overseer's database is per clone, so the shared plan lives in GitHub or GitLab issues through overseer's sync, and each task needs an owner so two instances don't take it |
 | Approvals | The same person approves everything | Gates belong to roles (product owner, technical lead, reviewers), and an approval given in one person's kodrax must be visible to the others, for example as a pull request review |
-| Identity on the host | The user's own credentials can work | A kodrax identity with a role per repository keeps kodrax's actions apart from each person's ([ADR 0015](../decisions/0015-repository-roles.md)) |
+| Identity on the host | The user's own credentials, the default | A kodrax identity with a role per repository, an option per repository, keeps kodrax's actions apart from each person's ([ADR 0015](../decisions/0015-repository-roles.md)) |
 | Subscriptions | One | One per person; never pooled (ADR 0009) |
 
 ## 5. Scope
@@ -138,7 +138,7 @@ Candidates to agree on (open question 3):
 
 ## 9. Open questions
 
-1. Who are the first users: one person, teams, or both? Section 4 shows what changes.
-2. How kodrax handles a project with several repositories ([ADR 0015](../decisions/0015-repository-roles.md), open question 3).
+1. Who are the first users: one person, teams, or both? *Resolved 2026-12-22: both (section 4).*
+2. How kodrax handles a project with several repositories. *Resolved 2026-12-22: an umbrella repository with the components as submodules ([ADR 0015](../decisions/0015-repository-roles.md), decision 8).*
 3. Success measures and their targets.
 4. The [pending decisions](../decisions/README.md#pending-decisions) and the [SRS open issues](../requirements/srs.md#6-open-issues).
