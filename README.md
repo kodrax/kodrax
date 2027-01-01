@@ -9,6 +9,10 @@ kodrax is a local agent harness that takes a software project from idea to deliv
 - [Decision records](docs/decisions/README.md)
 - [Harness landscape](docs/research/harness-landscape.md)
 
+## Contributing
+
+Every change goes through a board item, a branch and a pull request: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 [Apache-2.0](LICENSE). The license grants no rights to the KODRAX name or marks.
